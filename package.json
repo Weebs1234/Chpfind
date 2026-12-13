@@ -1,0 +1,17 @@
+{
+  "name": "price-finder",
+  "version": "1.2.0",
+  "description": "Find the cheapest price for a product, online or in nearby stores",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

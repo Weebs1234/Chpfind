@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chpfind — cheapest price finder</title>
+  <meta name="description" content="Find the actual cheapest price for any product — online with shipping included, or at stores near you." />
+  <meta name="theme-color" content="#101311" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="chpfind" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <link rel="icon" type="image/png" href="/icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">chpfind<span class="brand-dot">.</span></a>
+      <button id="theme-toggle" type="button" class="ghost icon-only" aria-label="Toggle theme">
+        <svg class="icon sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="kicker">Price comparison, done honestly</p>
+      <h1>The actual cheapest price.<br /><em>Online or around the corner.</em></h1>
+    </section>
+
+    <form id="search-form" class="searchbar" autocomplete="off">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input
+        id="product"
+        type="text"
+        placeholder="Search a product — “oat milk”, “Sony WH-1000XM5”, “cordless drill”…"
+        aria-label="Product"
+        required
+      />
+      <button type="submit" id="search-btn" class="primary">
+        Find it
+        <kbd>/</kbd>
+      </button>
+    </form>
+
+    <div class="capture-row">
+      <button id="scan-btn" type="button" class="ghost">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v4m0 4v.01M17 8v8"/></svg>
+        Scan barcode / QR
+      </button>
+      <button id="photo-btn" type="button" class="ghost">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3m0 0c-2.5 0-4 1.5-4 1.5M12 6c2.5 0 4 1.5 4 1.5M9.5 13.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0ZM5 21h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1.6a2 2 0 0 1-1.7-1l-.4-.7A2 2 0 0 0 13.6 6h-3.2a2 2 0 0 0-1.7 1l-.4.7a2 2 0 0 1-1.7 1H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z"/></svg>
+        Identify from photo
+      </button>
+      <input id="photo-input" type="file" accept="image/*" capture="environment" hidden />
+    </div>
+
+    <ul class="trust-strip" aria-label="What you get">
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        Total cost, shipping included
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        Nearby store estimates
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        No account needed
+      </li>
+    </ul>
+
+    <div id="chips" class="chips" hidden></div>
+
+    <nav class="tabs" role="tablist" aria-label="Search mode">
+      <button class="tab active" data-tab="online" role="tab" aria-selected="true">
+        Online
+        <span class="tab-note">shipped to you</span>
+      </button>
+      <button class="tab" data-tab="local" role="tab" aria-selected="false">
+        Nearby
+        <span class="tab-note">pick up today</span>
+      </button>
+      <button class="tab" data-tab="watch" role="tab" aria-selected="false">
+        Watchlist
+        <span class="tab-note" id="watch-count">tracked items</span>
+      </button>
+    </nav>
+
+    <section id="panel-online" class="panel active" role="tabpanel">
+      <div id="online-verdict" class="verdict" hidden></div>
+      <div class="toolbar" id="online-toolbar" hidden>
+        <label class="tool">
+          Sort
+          <select id="sort-select">
+            <option value="total">total cost</option>
+            <option value="price">item price</option>
+            <option value="merchant">merchant</option>
+          </select>
+        </label>
+        <label class="tool toggle">
+          <input type="checkbox" id="freeship-toggle" />
+          <span class="switch" aria-hidden="true"></span>
+          Free shipping only
+        </label>
+        <span class="toolbar-space"></span>
+        <button id="track-btn" type="button" class="ghost small">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3m0 0c-4 0-7 3-7 7s3 7 7 7 7-3 7-7m-7-7c1.5 0 3 .5 4 1.5M12 3l2-2m-2 2-2-2"/></svg>
+          Track price
+        </button>
+        <button id="share-btn" type="button" class="ghost small">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+          Share
+        </button>
+      </div>
+      <p class="disclosure">Prices shown are the full order cost. Outbound links may include affiliate codes — it never changes what you pay.</p>
+      <div id="online-status" class="status" aria-live="polite"></div>
+      <ol id="online-results" class="offers"></ol>
+    </section>
+
+    <section id="panel-local" class="panel" role="tabpanel">
+      <div class="location-row">
+        <button id="geo-btn" type="button" class="ghost">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Use my location
+        </button>
+        <form id="loc-form" class="loc-form" autocomplete="off">
+          <input id="loc-input" type="text" placeholder="…or type a city / postcode" aria-label="Location" />
+          <button type="submit" class="ghost">Set</button>
+        </form>
+      </div>
+      <p class="disclosure">Stores don’t publish live shelf prices, so nearby prices are estimates from the online median and typical in-store markups.</p>
+      <div id="local-verdict" class="verdict" hidden></div>
+      <div id="local-status" class="status" aria-live="polite"></div>
+      <ol id="local-results" class="offers"></ol>
+    </section>
+
+    <section id="panel-watch" class="panel" role="tabpanel">
+      <div id="watch-status" class="status" aria-live="polite"></div>
+      <ol id="watch-results" class="offers"></ol>
+    </section>
+
+    <footer class="foot">
+      <p>
+        Online offers from eBay and Google Shopping. Local prices are estimates, not live shelf prices.
+        Your camera and photos stay in the browser; only the decoded text or identified product name is sent.
+        Tracking and favorites live in your browser only.
+        <a id="support-link" class="support" hidden></a>
+      </p>
+    </footer>
+  </main>
+
+  <div id="bestbar" class="bestbar" hidden>
+    <div class="bestbar-info">
+      <span class="bestbar-label">Best total</span>
+      <strong id="bestbar-amount"></strong>
+      <span id="bestbar-meta" class="bestbar-meta"></span>
+    </div>
+    <a id="bestbar-link" class="primary small" href="#" target="_blank" rel="noopener noreferrer">See offer</a>
+  </div>
+
+  <div id="scanner-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Barcode scanner">
+      <div class="modal-head">
+        <strong>Scan a barcode or QR code</strong>
+        <button id="scanner-close" type="button" class="ghost icon-only" aria-label="Close scanner">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="scanner-frame">
+        <video id="scanner-video" muted playsinline></video>
+        <div class="scanline" aria-hidden="true"></div>
+      </div>
+      <div id="scanner-status" class="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
