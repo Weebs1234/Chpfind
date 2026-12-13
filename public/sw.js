@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'chpfind-shell-v1';
+const SHELL_CACHE = 'chpfind-shell-v2';
 const SHELL_ASSETS = ['/', '/style.css', '/app.js', '/manifest.webmanifest', '/icon-180.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

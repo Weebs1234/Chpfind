@@ -9,7 +9,10 @@ Find the actual cheapest price for a product — **online** (shipped to you) or 
 - **Barcode / QR scan** — point your camera at any product barcode (EAN/UPC) or QR code; the code becomes the search query. Runs in the browser (ZXing); only the decoded text is sent to the server.
 - **AI photo identify** — snap the product, a vision model names it and the search runs automatically. Needs a vision API key (see below).
 - **Monetization** — outbound offer links can be tagged with your affiliate parameters; optional "support this project" link. Affiliate codes never affect the displayed prices.
-- **PWA** — installable on iPhone/Android home screens, dark/light theme, offline-capable shell.
+- **PWA** — installable on iPhone/Android home screens, dark/light/auto theme, offline-capable shell.
+- **Watchlist** — track a search's cheapest price, see ▲▼ changes and new lows every time you re-check. All stored locally in your browser.
+- **Results controls** — sort by total/price/merchant, free-shipping-only filter, share a comparison via native share or clipboard, `/` focuses search.
+- **Verdict banners** — "best offer is X% below the median" online, and a local-vs-online cheaper verdict with estimated savings.
 
 ## Quick start
 
