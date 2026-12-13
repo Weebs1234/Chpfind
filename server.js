@@ -11,6 +11,10 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/api/health/live', (req, res) => {
+  res.json({ ok: true });
+});
+
 app.get('/api/online', async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) {

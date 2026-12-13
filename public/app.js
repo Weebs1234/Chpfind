@@ -20,6 +20,75 @@ const scannerVideo = document.getElementById('scanner-video');
 const scannerStatus = document.getElementById('scanner-status');
 const scannerClose = document.getElementById('scanner-close');
 const supportLink = document.getElementById('support-link');
+const chipsEl = document.getElementById('chips');
+
+let starred = loadList('chpfind-starred');
+let recent = loadList('chpfind-recent');
+
+function loadList(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLists() {
+  localStorage.setItem('chpfind-starred', JSON.stringify(starred.slice(0, 12)));
+  localStorage.setItem('chpfind-recent', JSON.stringify(recent.slice(0, 12)));
+  renderChips();
+}
+
+function renderChips() {
+  chipsEl.innerHTML = '';
+  const items = [
+    ...starred.map((q) => ({ q, on: true })),
+    ...recent.filter((q) => !starred.includes(q)).slice(0, 8).map((q) => ({ q, on: false }))
+  ];
+  if (!items.length) {
+    chipsEl.hidden = true;
+    return;
+  }
+  chipsEl.hidden = false;
+  items.forEach(({ q, on }) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (on ? ' starred' : '');
+    const run = document.createElement('button');
+    run.type = 'button';
+    run.className = 'chip-run';
+    run.textContent = q;
+    run.title = 'Search again';
+    run.addEventListener('click', () => {
+      productInput.value = q;
+      runQuery(q);
+    });
+    const star = document.createElement('button');
+    star.type = 'button';
+    star.className = 'chip-star';
+    star.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
+    star.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.2 6.4 20.2l1.2-6.2L3 9.6l6.3-.8L12 3z"/></svg>';
+    star.addEventListener('click', () => {
+      if (starred.includes(q)) starred = starred.filter((x) => x !== q);
+      else starred = [q, ...starred];
+      saveLists();
+    });
+    chip.append(run, star);
+    chipsEl.appendChild(chip);
+  });
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'chip-clear';
+  clear.textContent = 'Clear';
+  clear.addEventListener('click', () => {
+    recent = [];
+    starred = [];
+    saveLists();
+  });
+  chipsEl.appendChild(clear);
+}
+
+renderChips();
 
 let userLocation = null;
 let lastQuery = '';
@@ -151,6 +220,8 @@ searchForm.addEventListener('submit', (e) => {
 
 function runQuery(q) {
   lastQuery = q;
+  recent = [q, ...recent.filter((x) => x !== q)].slice(0, 12);
+  saveLists();
   searchOnline(q);
   if (userLocation) searchLocal(q);
 }

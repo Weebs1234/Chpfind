@@ -177,6 +177,76 @@ a:focus-visible {
   flex-wrap: wrap;
 }
 
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 5px 3px 12px;
+}
+
+.chip.starred {
+  border-color: var(--accent);
+}
+
+.chip-run {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 2px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-run:hover { color: var(--accent); }
+
+.chip-star {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 4px;
+  color: var(--muted);
+}
+
+.chip-star .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.chip.starred .chip-star {
+  color: var(--accent);
+}
+
+.chip.starred .chip-star .icon { fill: var(--accent); }
+
+.chip-clear {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chip-clear:hover { color: var(--danger); }
+
 .tabs {
   display: flex;
   gap: 26px;
