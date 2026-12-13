@@ -34,6 +34,10 @@ const scannerClose = document.getElementById('scanner-close');
 const supportLink = document.getElementById('support-link');
 const chipsEl = document.getElementById('chips');
 const toastEl = document.getElementById('toast');
+const bestbar = document.getElementById('bestbar');
+const bestbarAmount = document.getElementById('bestbar-amount');
+const bestbarMeta = document.getElementById('bestbar-meta');
+const bestbarLink = document.getElementById('bestbar-link');
 
 let userLocation = null;
 let lastQuery = '';
@@ -137,6 +141,7 @@ document.querySelectorAll('.tab').forEach((tab) => {
     tab.setAttribute('aria-selected', 'true');
     document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
     document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+    updateBestBar();
   });
 });
 
@@ -217,7 +222,7 @@ function emptyRow(el, text, iconPath) {
   el.appendChild(li);
 }
 
-function offerRow({ title, meta, amount, currency, shipping, url, image, best, demo, linkLabel, rank = true }) {
+function offerRow({ title, meta, amount, currency, shipping, itemPrice, url, image, best, demo, linkLabel, rank = true }) {
   const li = document.createElement('li');
   li.className = 'offer' + (best ? ' best' : '');
   li.style.setProperty('--i', String(li.parentNode ? li.parentNode.children.length : 0));
@@ -230,12 +235,13 @@ function offerRow({ title, meta, amount, currency, shipping, url, image, best, d
     (best ? '<span class="pill best">Best</span>' : '') +
     (demo ? '<span class="pill demo">Demo</span>' : '');
 
-  const shippingText =
+  const breakdown =
     shipping === undefined
       ? ''
       : shipping > 0
-        ? `<div class="shipping">+ ${money(shipping, currency)} shipping</div>`
-        : '<div class="shipping">free shipping</div>';
+        ? `${itemPrice !== undefined ? `${money(itemPrice, currency)} item · ` : ''}+ ${money(shipping, currency)} shipping`
+        : `${itemPrice !== undefined ? `${money(itemPrice, currency)} item · ` : ''}free shipping`;
+  const shippingText = breakdown ? `<div class="shipping">${breakdown}</div>` : '';
 
   li.innerHTML = `
     ${rank ? '<div class="rank"></div>' : ''}
@@ -246,6 +252,7 @@ function offerRow({ title, meta, amount, currency, shipping, url, image, best, d
       ${url ? `<a class="link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel || 'View offer')} →</a>` : ''}
     </div>
     <div class="price">
+      <div class="price-label">total</div>
       <div class="amount" data-target="${amount ?? ''}" data-currency="${escapeHtml(currency || 'USD')}"></div>
       ${shippingText}
     </div>
@@ -253,7 +260,7 @@ function offerRow({ title, meta, amount, currency, shipping, url, image, best, d
   return li;
 }
 
-function setVerdict(el, html) {
+function setVerdict(el, html, icon = true) {
   if (!html) {
     el.hidden = true;
     el.innerHTML = '';
@@ -261,8 +268,10 @@ function setVerdict(el, html) {
   }
   el.hidden = false;
   el.innerHTML =
-    '<svg class="icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>' + html;
+    (icon ? '<svg class="icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>' : '') + html;
 }
+
+const SUGGESTIONS = ['sony wh-1000xm5', 'dyson v15', 'kindle paperwhite', 'oat milk', 'cordless drill'];
 
 function renderChips() {
   chipsEl.innerHTML = '';
@@ -271,9 +280,25 @@ function renderChips() {
     ...recent.filter((q) => !starred.includes(q)).slice(0, 8).map((q) => ({ q, on: false }))
   ];
   if (!items.length) {
-    chipsEl.hidden = true;
+    chipsEl.hidden = false;
+    chipsEl.classList.add('suggestions');
+    SUGGESTIONS.forEach((q) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip suggestion';
+      const run = document.createElement('button');
+      run.type = 'button';
+      run.className = 'chip-run';
+      run.textContent = q;
+      run.addEventListener('click', () => {
+        productInput.value = q;
+        runQuery(q);
+      });
+      chip.append(run);
+      chipsEl.appendChild(chip);
+    });
     return;
   }
+  chipsEl.classList.remove('suggestions');
   chipsEl.hidden = false;
   items.forEach(({ q, on }) => {
     const chip = document.createElement('span');
@@ -339,6 +364,19 @@ function visibleOffers() {
   return rows;
 }
 
+function updateBestBar() {
+  const top = [...currentOffers].sort((a, b) => a.total - b.total)[0];
+  const onlineActive = document.getElementById('panel-online').classList.contains('active');
+  const show = Boolean(onlineActive && top && Number.isFinite(top.total) && window.scrollY > 260);
+  bestbar.hidden = !show;
+  if (!show) return;
+  bestbarAmount.textContent = money(top.total, top.currency || currentCurrency);
+  bestbarMeta.textContent = top.merchant ? `at ${top.merchant}` : '';
+  bestbarLink.href = top.url || '#';
+}
+
+window.addEventListener('scroll', () => updateBestBar(), { passive: true });
+
 function renderOnlineResults() {
   const rows = visibleOffers();
   onlineResults.innerHTML = '';
@@ -355,6 +393,7 @@ function renderOnlineResults() {
       amount: r.total,
       currency: r.currency,
       shipping: r.shipping,
+      itemPrice: r.price,
       url: r.url,
       image: r.image,
       best: i === 0 && sortSelect.value === 'total' && !freeshipToggle.checked,
@@ -389,6 +428,7 @@ async function searchOnline(q) {
     if (!currentOffers.length) {
       setStatus(onlineStatus, '');
       emptyRow(onlineResults, 'No offers found. Try different wording or a shorter product name.');
+      updateBestBar();
       return;
     }
     const demoMode = data.provider === 'demo';
@@ -400,20 +440,27 @@ async function searchOnline(q) {
     const totals = currentOffers.map((r) => r.total).filter((t) => Number.isFinite(t));
     const best = Math.min(...totals);
     const median = statsMedian(totals);
-    if (median > 0 && best < median * 0.97) {
-      const pct = Math.round(((median - best) / median) * 100);
-      setVerdict(onlineVerdict,
-        `The best offer is <strong>${pct}% below the median</strong> — biggest saving: <strong>${money(median - best, currentCurrency)}</strong>.`);
-    } else {
-      setVerdict(onlineVerdict, 'Prices are tightly clustered — no standout deal right now.');
-    }
+    const top = [...currentOffers].sort((a, b) => a.total - b.total)[0];
+    const savings =
+      median > 0 && top.total < median * 0.97
+        ? `That’s <strong>${Math.round(((median - top.total) / median) * 100)}% below the median</strong> — a saving of <strong>${money(median - top.total, currentCurrency)}</strong> versus a typical offer.`
+        : 'Prices are tightly clustered right now — no standout deal, so any of the top offers is reasonable.';
+    setVerdict(onlineVerdict, `
+      <div class="verdict-hero">
+        <div class="verdict-price">${money(top.total, currentCurrency)}</div>
+        <div class="verdict-where">cheapest total right now · ${escapeHtml(top.merchant || 'unknown merchant')}</div>
+      </div>
+      <p class="verdict-sub">${savings}</p>
+    `, false);
     renderOnlineResults();
+    updateBestBar();
     noteWatchResult(q, best, currentCurrency);
     updateTrackButton();
   } catch (err) {
     onlineResults.innerHTML = '';
     onlineToolbar.hidden = true;
     setVerdict(onlineVerdict, null);
+    updateBestBar();
     setStatus(onlineStatus, `Something went wrong: ${err.message}`, true);
   } finally {
     searchBtn.disabled = false;

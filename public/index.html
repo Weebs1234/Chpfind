@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chpfind — cheapest price finder</title>
+  <meta name="description" content="Find the actual cheapest price for any product — online with shipping included, or at stores near you." />
   <meta name="theme-color" content="#101311" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="chpfind" />
@@ -61,6 +62,21 @@
       <input id="photo-input" type="file" accept="image/*" capture="environment" hidden />
     </div>
 
+    <ul class="trust-strip" aria-label="What you get">
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        Total cost, shipping included
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        Nearby store estimates
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        No account needed
+      </li>
+    </ul>
+
     <div id="chips" class="chips" hidden></div>
 
     <nav class="tabs" role="tablist" aria-label="Search mode">
@@ -104,6 +120,7 @@
           Share
         </button>
       </div>
+      <p class="disclosure">Prices shown are the full order cost. Outbound links may include affiliate codes — it never changes what you pay.</p>
       <div id="online-status" class="status" aria-live="polite"></div>
       <ol id="online-results" class="offers"></ol>
     </section>
@@ -119,6 +136,7 @@
           <button type="submit" class="ghost">Set</button>
         </form>
       </div>
+      <p class="disclosure">Stores don’t publish live shelf prices, so nearby prices are estimates from the online median and typical in-store markups.</p>
       <div id="local-verdict" class="verdict" hidden></div>
       <div id="local-status" class="status" aria-live="polite"></div>
       <ol id="local-results" class="offers"></ol>
@@ -131,14 +149,22 @@
 
     <footer class="foot">
       <p>
-        Local prices are estimates from the online median and typical in-store markups — stores don’t publish live shelf prices.
-        Online offers from eBay and Google Shopping. Outbound links may include affiliate codes; prices you see are never affected.
+        Online offers from eBay and Google Shopping. Local prices are estimates, not live shelf prices.
         Your camera and photos stay in the browser; only the decoded text or identified product name is sent.
         Tracking and favorites live in your browser only.
         <a id="support-link" class="support" hidden></a>
       </p>
     </footer>
   </main>
+
+  <div id="bestbar" class="bestbar" hidden>
+    <div class="bestbar-info">
+      <span class="bestbar-label">Best total</span>
+      <strong id="bestbar-amount"></strong>
+      <span id="bestbar-meta" class="bestbar-meta"></span>
+    </div>
+    <a id="bestbar-link" class="primary small" href="#" target="_blank" rel="noopener noreferrer">See offer</a>
+  </div>
 
   <div id="scanner-modal" class="modal" hidden>
     <div class="modal-backdrop" data-close></div>
