@@ -33,7 +33,9 @@ app.get('/api/meta', (req, res) => {
   const cfg = affiliate.loadConfig();
   res.json({
     supportUrl: cfg.supportUrl,
-    supportLabel: process.env.SUPPORT_LABEL || 'Support this project'
+    supportLabel: process.env.SUPPORT_LABEL || 'Support this project',
+    onlineProviders: online.providerNames(),
+    visionConfigured: identify.isConfigured()
   });
 });
 
