@@ -1,11 +1,15 @@
 # Chpfind
 
-Find the actual cheapest price for a product — **online** (delivered to you) or **locally** (stores near you).
+Find the actual cheapest price for a product — **online** (shipped to you) or **nearby** (pick up today). Installable as a phone app (PWA), with barcode scanning and AI photo identification.
 
-## What it does
+## Features
 
-- **Online tab** — searches **eBay Browse API** and **SerpAPI (Google Shopping)** in parallel, merges and dedupes the offers, sorts by total cost (item + shipping), and highlights the cheapest.
-- **Near me tab** — uses your device location (or a typed city/postcode) to find matching stores within ~3 km via the free OpenStreetMap Overpass API, sorted by distance, with a walking-directions link. Since stores don't publish live shelf prices, each store shows an **estimated price** derived from the online median price × a typical markup for that store type.
+- **Online search** — eBay Browse API and SerpAPI (Google Shopping) queried in parallel; offers merged, deduped, sorted by total cost (item + shipping); cheapest highlighted. Auto-fallback between providers, labeled demo mode when no keys are set.
+- **Nearby search** — device location or typed city/postcode; matching stores within ~3 km via OpenStreetMap Overpass (multi-mirror failover), sorted by distance with directions links. Prices are estimates: online median × configurable per-store-type markup.
+- **Barcode / QR scan** — point your camera at any product barcode (EAN/UPC) or QR code; the code becomes the search query. Runs in the browser (ZXing); only the decoded text is sent to the server.
+- **AI photo identify** — snap the product, a vision model names it and the search runs automatically. Needs a vision API key (see below).
+- **Monetization** — outbound offer links can be tagged with your affiliate parameters; optional "support this project" link. Affiliate codes never affect the displayed prices.
+- **PWA** — installable on iPhone/Android home screens, dark/light theme, offline-capable shell.
 
 ## Quick start
 
@@ -15,26 +19,26 @@ npm start
 # open http://localhost:3000
 ```
 
-Without any API keys the app runs in **demo mode** (clearly labeled sample prices) so you can try the full flow immediately.
+## Run it on your iPhone
 
-## Free API keys (for real prices)
+1. **Deploy it** (the scanner and location need HTTPS):
+   - **Render (easiest):** push this repo to GitHub → Render → New Web Service → point at the repo → the included `render.yaml` sets it up. Free plan works.
+   - **Docker anywhere:** `docker build -t chpfind . && docker run -p 3000:3000 --env-file .env chpfind`
+2. Open the deployed `https://…` URL in Safari on your iPhone.
+3. Share → **Add to Home Screen** — it launches fullscreen like a native app, with your icon.
 
-Both providers have free tiers:
+Note: iOS only allows camera (barcode scanning) and geolocation on HTTPS — localhost and plain-HTTP LAN addresses won't work for those two features.
 
-| Provider | Free tier | Get a key |
-|---|---|---|
-| eBay Developers Program | 5,000 calls/day | https://developer.ebay.com → sign up → Application Keys (Production) → copy Client ID + Client Secret |
-| SerpAPI | 250 searches/month | https://serpapi.com → free plan → API key |
+## API keys (all have free tiers)
 
-Copy `.env.example` to `.env` and fill in what you have:
+| Purpose | Provider | Free tier | Env vars |
+|---|---|---|---|
+| Online prices | [eBay Developers Program](https://developer.ebay.com) | 5,000 calls/day | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` |
+| Online prices | [SerpAPI](https://serpapi.com) | 250 searches/month | `SERPAPI_KEY` |
+| Photo identify | [Mistral](https://console.mistral.ai) (Pixtral) | free tier available | `MISTRAL_API_KEY` |
+| Photo identify | Any OpenAI-compatible API | varies | `OPENAI_API_KEY`, optional `OPENAI_BASE_URL`, `OPENAI_VISION_MODEL` |
 
-```
-EBAY_CLIENT_ID=...
-EBAY_CLIENT_SECRET=...
-SERPAPI_KEY=...
-```
-
-The app combines whichever providers are configured (both by default); if a provider fails or is missing, the other is used, and if both fail it falls back to demo data.
+Copy `.env.example` → `.env` and fill in what you have. The app combines whichever providers are configured and falls back gracefully.
 
 ## Configuration
 
@@ -42,17 +46,30 @@ The app combines whichever providers are configured (both by default); if a prov
 |---|---|---|
 | `PORT` | `3000` | Server port |
 | `ONLINE_PROVIDER` | `auto` | `auto`, `ebay`, `serpapi`, or `demo` |
-| `EBAY_MARKETPLACE` | `EBAY_US` | eBay marketplace (e.g. `EBAY_DE`, `EBAY_GB`) |
+| `EBAY_MARKETPLACE` | `EBAY_US` | e.g. `EBAY_DE`, `EBAY_GB` |
 | `SERPAPI_COUNTRY` | – | Google country code, e.g. `de`, `gb` |
 | `STORE_RADIUS_M` | `3000` | Local search radius in meters |
-| `OVERPASS_URL` | overpass-api.de | Alternative Overpass instance |
+| `LOCAL_MARKUP` | built-ins | JSON overrides, e.g. `{"convenience":1.4,"pharmacy":1.2}` |
+| `AFFILIATE_PARAMS` | – | JSON domain→params, e.g. `{"ebay.com":{"epid":"123"},"amazon.com":{"tag":"you-20"}}` |
+| `SUPPORT_URL` / `SUPPORT_LABEL` | – | Optional support/donation link in the footer |
+| `OVERPASS_URL` | public mirrors | Comma-separated Overpass endpoints |
+
+### Earning money
+
+1. Join the [eBay Partner Network](https://partnernetwork.ebay.com) and/or [Amazon Associates](https://affiliate-program.amazon.com) — both free.
+2. Put your tracking parameters in `AFFILIATE_PARAMS` (see `.env.example`). Offer links leaving the app get tagged automatically.
+3. Optionally set `SUPPORT_URL` (Buy Me a Coffee, GitHub Sponsors, …) to show a discreet footer link.
+
+Affiliate disclosure text is built into the footer to keep the app compliant.
 
 ## API endpoints
 
-- `GET /api/online?q=<product>` — merged online offers
+- `GET /api/online?q=<product>` — merged online offers (affiliate-tagged)
 - `GET /api/stores?q=<product>&lat=<lat>&lon=<lon>` — nearby stores + estimated prices
 - `GET /api/geocode?q=<city or postcode>` — place lookup (Nominatim)
+- `POST /api/identify` `{image: <data-url>}` — AI product identification
+- `GET /api/meta` — support-link config
 
 ## Stack
 
-Node.js + Express, zero-build vanilla JS front-end. External data: eBay, SerpAPI, OpenStreetMap (Overpass + Nominatim).
+Node.js + Express, zero-build vanilla JS front-end (PWA: manifest + service worker). External data: eBay, SerpAPI, OpenStreetMap (Overpass + Nominatim), Mistral/OpenAI vision.

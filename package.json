@@ -1,6 +1,6 @@
 {
   "name": "price-finder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Find the cheapest price for a product, online or in nearby stores",
   "main": "server.js",
   "type": "commonjs",

@@ -2,10 +2,13 @@ const path = require('path');
 const express = require('express');
 const online = require('./lib/online');
 const stores = require('./lib/stores');
+const identify = require('./lib/identify');
+const affiliate = require('./lib/affiliate');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/online', async (req, res) => {
@@ -15,9 +18,32 @@ app.get('/api/online', async (req, res) => {
   }
   try {
     const data = await online.search(q);
-    res.json({ ...data, query: q });
+    const decorated = data.results.map((r) => ({ ...r, url: r.url ? affiliate.decorate(r.url) : r.url }));
+    res.json({ ...data, results: decorated, query: q });
   } catch (err) {
     res.status(502).json({ error: String(err.message || err) });
+  }
+});
+
+app.get('/api/meta', (req, res) => {
+  const cfg = affiliate.loadConfig();
+  res.json({
+    supportUrl: cfg.supportUrl,
+    supportLabel: process.env.SUPPORT_LABEL || 'Support this project'
+  });
+});
+
+app.post('/api/identify', async (req, res) => {
+  if (!identify.isConfigured()) {
+    return res.status(501).json({
+      error: 'No vision provider configured. Set MISTRAL_API_KEY (free tier at console.mistral.ai) or OPENAI_API_KEY in .env — or use the barcode scanner instead.'
+    });
+  }
+  try {
+    const result = await identify.identify(req.body && req.body.image);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: String(err.message || err) });
   }
 });
 

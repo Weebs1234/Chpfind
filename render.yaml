@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: chpfind
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: EBAY_CLIENT_ID
+        sync: false
+      - key: EBAY_CLIENT_SECRET
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: EBAY_MARKETPLACE
+        value: EBAY_US
+      - key: AFFILIATE_PARAMS
+        sync: false
+      - key: SUPPORT_URL
+        sync: false

@@ -1,0 +1,13 @@
+{
+  "name": "Chpfind — cheapest price finder",
+  "short_name": "chpfind",
+  "description": "Find the actual cheapest price for a product, online or in nearby stores.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#131512",
+  "theme_color": "#131512",
+  "icons": [
+    { "src": "/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
