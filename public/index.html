@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chpfind — cheapest price finder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Chpfind</h1>
+      <p class="tagline">Find the actual cheapest price — online or right around the corner.</p>
+    </header>
+
+    <form id="search-form" autocomplete="off">
+      <input
+        id="product"
+        type="text"
+        placeholder="What are you looking for? e.g. wireless headphones, milk, drill…"
+        aria-label="Product"
+        required
+      />
+      <button type="submit" id="search-btn">Search</button>
+    </form>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="online" role="tab">🌐 Online</button>
+      <button class="tab" data-tab="local" role="tab">📍 Near me</button>
+    </nav>
+
+    <section id="panel-online" class="panel active">
+      <div id="online-status" class="status"></div>
+      <ol id="online-results" class="results"></ol>
+    </section>
+
+    <section id="panel-local" class="panel">
+      <div class="location-row">
+        <button id="geo-btn" type="button">📍 Use my location</button>
+        <form id="loc-form" autocomplete="off">
+          <input id="loc-input" type="text" placeholder="…or type a city / postcode" aria-label="Location" />
+          <button type="submit">Set</button>
+        </form>
+      </div>
+      <div id="local-status" class="status"></div>
+      <ol id="local-results" class="results"></ol>
+    </section>
+
+    <footer>
+      <p>Local prices are estimates based on the online median and typical in-store markups — stores don't publish live shelf prices. Online data: eBay + Google Shopping.</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
